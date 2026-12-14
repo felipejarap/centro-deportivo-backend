@@ -24,101 +24,102 @@ spring:
                 maxAge: 3600
           routes:
             - id: swagger-ui-assets
-              uri: lb://ms-users
+              uri: lb://MS-USERS
               predicates:
                 - Path=/swagger-ui/**
 
             - id: swagger-auth
-              uri: lb://ms-auth
+              uri: lb://MS-AUTH
               predicates:
                 - Path=/docs/auth/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-users
-              uri: lb://ms-users
+              uri: lb://MS-USERS
               predicates:
                 - Path=/docs/users/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-classes
-              uri: lb://ms-classes
+              uri: lb://MS-CLASSES
               predicates:
                 - Path=/docs/classes/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-plans
-              uri: lb://ms-plans
+              uri: lb://MS-PLANS
               predicates:
                 - Path=/docs/plans/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-subscriptions
-              uri: lb://ms-subscription
+              uri: lb://MS-SUBSCRIPTION
               predicates:
                 - Path=/docs/subscriptions/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-reservations
-              uri: lb://ms-reservation
+              uri: lb://MS-RESERVATION
               predicates:
                 - Path=/docs/reservations/**
               filters:
                 - StripPrefix=2
 
             - id: swagger-assistance
-              uri: lb://ms.asistencia
+              uri: lb://MS.ASISTENCIA
               predicates:
                 - Path=/docs/assistances/**
               filters:
                 - StripPrefix=2
 
+            # Envía las solicitudes de autenticación al servicio registrado en Eureka como MS-AUTH.
             - id: ms-auth
-              uri: lb://ms-auth
+              uri: lb://MS-AUTH
               predicates:
                 - Path=/api/v1/auth/**
 
             - id: ms-users
-              uri: lb://ms-users
+              uri: lb://MS-USERS
               predicates:
                 - Path=/api/v1/users/**
 
             - id: ms-type-users
-              uri: lb://ms-users
+              uri: lb://MS-USERS
               predicates:
                 - Path=/api/v1/type-users/**
 
             - id: ms-classes
-              uri: lb://ms-classes
+              uri: lb://MS-CLASSES
               predicates:
                 - Path=/api/v1/classes/**
 
             - id: ms-type-classes
-              uri: lb://ms-classes
+              uri: lb://MS-CLASSES
               predicates:
                 - Path=/api/v1/type-classes/**
 
             - id: ms-plans
-              uri: lb://ms-plans
+              uri: lb://MS-PLANS
               predicates:
                 - Path=/api/v1/plans/**
 
             - id: ms-subscription
-              uri: lb://ms-subscription
+              uri: lb://MS-SUBSCRIPTION
               predicates:
                 - Path=/api/v1/subscriptions/**
 
             - id: ms-reservations
-              uri: lb://ms-reservation
+              uri: lb://MS-RESERVATION
               predicates:
                 - Path=/api/v1/reservations/**
 
             - id: ms-assistance
-              uri: lb://ms.asistencia
+              uri: lb://MS.ASISTENCIA
               predicates:
                 - Path=/api/v1/assistances/**
 

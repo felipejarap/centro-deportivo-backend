@@ -22,6 +22,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // El inicio de sesión y el registro son públicos porque todavía no existe
+                        // una sesión que pueda acompañar esas solicitudes.
                         .requestMatchers("/api/v1/auth/login",
                                 "/api/v1/auth/register").permitAll()
                         .requestMatchers("/api-docs", "/api-docs/**",
@@ -30,12 +32,14 @@ public class SecurityConfig {
                                 "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated()
                 )
+                // Comprueba la credencial antes de que el marco de seguridad autorice rutas privadas.
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
+        // BCrypt protege las contraseñas guardadas y permite compararlas sin conservar el texto original.
         return new BCryptPasswordEncoder();
     }
 }

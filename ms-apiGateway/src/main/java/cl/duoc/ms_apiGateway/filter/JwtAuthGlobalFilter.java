@@ -31,6 +31,8 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
         this.jwtUtil = jwtUtil;
     }
 
+    // Es la puerta de entrada de las llamadas: deja pasar las rutas públicas, comprueba la
+    // credencial y los permisos del resto, y solo entonces reenvía la solicitud al servicio.
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
@@ -85,6 +87,8 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
         return chain.filter(exchange.mutate().request(mutatedRequest).build());
     }
 
+    // Identifica el inicio de sesión, el registro y los recursos públicos que no requieren
+    // una credencial previa.
     private boolean isPublicRequest(HttpMethod method, String path) {
         if (method == HttpMethod.POST && List.of(
                 "/api/v1/auth/login",
@@ -128,6 +132,8 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
         });
     }
 
+    // Decide si el rol puede realizar la operación y, cuando corresponde, si el recurso pertenece
+    // al mismo usuario que presenta la credencial.
     static boolean isAuthorized(HttpMethod method, String path, String role, Long userId) {
         String normalizedRole = role == null ? "" : role.trim().toLowerCase(Locale.ROOT);
         boolean admin = Set.of("admin", "administrador").contains(normalizedRole);

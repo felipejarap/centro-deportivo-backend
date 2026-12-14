@@ -21,18 +21,25 @@ public class JwtUtil {
     @Value("${jwt.expiration}")
     private long expiration;
 
+    // Prepara la clave criptográfica compartida: el servicio de autenticación firma con ella
+    // y los componentes autorizados la usan para comprobar que el token no fue alterado.
     private Key getKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
+    // Crea la credencial breve que el cliente presentará en sus solicitudes protegidas.
     public String generateToken(String username, Long idUsuario, String rol) {
         return generateToken(username, idUsuario, rol, "access", expiration);
     }
 
+    // Crea la credencial de renovación, de mayor duración, para obtener un par nuevo sin repetir
+    // el inicio de sesión. Su vigencia actual es de siete días.
     public String generateRefreshToken(String username, Long idUsuario, String rol) {
         return generateToken(username, idUsuario, rol, "refresh", 7L * 24 * 60 * 60 * 1000);
     }
 
+    // Arma y firma el JWT con la identidad, el identificador y el rol del usuario, además del tipo
+    // de credencial y sus fechas de emisión y vencimiento.
     private String generateToken(String username, Long idUsuario, String rol, String tokenType, long expiresIn) {
         return Jwts.builder()
                 .setSubject(username)
@@ -46,6 +53,7 @@ public class JwtUtil {
                 .compact();
     }
 
+    // Estos métodos leen los datos del JWT; al analizarlo también se comprueban su firma y vigencia.
     public String extractUsername(String token) {
         return parseClaims(token).getSubject();
     }
@@ -63,6 +71,8 @@ public class JwtUtil {
         return parseClaims(token).getId();
     }
 
+    // Acepta una credencial JWT vigente destinada al acceso normal; también tolera tokens antiguos
+    // que todavía no incluían el dato que distingue su tipo.
     public boolean validateAccessToken(String token) {
         try {
             String type = parseClaims(token).get("tokenType", String.class);
@@ -72,6 +82,7 @@ public class JwtUtil {
         }
     }
 
+    // Acepta solo una credencial JWT vigente cuyo propósito sea renovar la sesión.
     public boolean validateRefreshToken(String token) {
         try {
             return "refresh".equals(parseClaims(token).get("tokenType", String.class));
@@ -80,6 +91,8 @@ public class JwtUtil {
         }
     }
 
+    // Comprueba la firma y el vencimiento cuando basta con saber que el JWT es válido,
+    // sin distinguir entre credencial de acceso y de renovación.
     public boolean validateToken(String token) {
         try {
             parseClaims(token);
@@ -89,6 +102,8 @@ public class JwtUtil {
         }
     }
 
+    // Analiza el JWT con la clave compartida. La biblioteca rechaza credenciales vencidas,
+    // mal formadas o cuya firma no coincide.
     private Claims parseClaims(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getKey())

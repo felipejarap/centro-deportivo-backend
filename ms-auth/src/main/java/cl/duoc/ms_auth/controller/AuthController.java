@@ -28,7 +28,6 @@ import java.util.List;
 public class AuthController {
 
     private final AuthService service;
-    // Login — obtener token
     @Operation(summary = "Iniciar sesión", description = "Valida las credenciales de un usuario y, si son correctas, retorna un token JWT de acceso.")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "Autenticación exitosa, token generado",
@@ -36,6 +35,8 @@ public class AuthController {
                  @ApiResponse(responseCode = "401", description = "Credenciales inválidas", content = @Content),
                  @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos o formato incompatible", content = @Content)
    })
+    // Punto de entrada del inicio de sesión: recibe el correo y la contraseña, delega su validación
+    // al servicio y responde con las credenciales temporales o con un rechazo de autenticación.
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(
             @Valid @RequestBody AuthRequestDto request) {
@@ -46,6 +47,8 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
+    // Recibe la credencial de renovación en el encabezado de autorización y devuelve un par nuevo
+    // si sigue siendo válida; de lo contrario, responde que la sesión no está autorizada.
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponseDto> refresh(
             @RequestHeader("Authorization") String authorization) {

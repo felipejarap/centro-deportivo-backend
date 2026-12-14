@@ -19,6 +19,7 @@ public class JwtUtil {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
+    // Comprueba que la firma corresponda y que la credencial siga vigente, sin distinguir su uso.
     public boolean validateToken(String token) {
         try {
             parseClaims(token);
@@ -28,6 +29,7 @@ public class JwtUtil {
         }
     }
 
+    // Verifica firma, vencimiento y que la credencial sirva para acceder a las rutas protegidas.
     public boolean validateAccessToken(String token) {
         try {
             String type = parseClaims(token).get("tokenType", String.class);
@@ -37,6 +39,7 @@ public class JwtUtil {
         }
     }
 
+    // Verifica firma, vencimiento y que la credencial esté destinada a renovar la sesión.
     public boolean validateRefreshToken(String token) {
         try {
             return "refresh".equals(parseClaims(token).get("tokenType", String.class));
@@ -45,6 +48,7 @@ public class JwtUtil {
         }
     }
 
+    // Estos métodos obtienen la identidad, el identificador y el rol después de validar el JWT.
     public String extractUsername(String token) {
         return parseClaims(token).getSubject();
     }

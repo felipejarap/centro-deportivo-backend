@@ -29,20 +29,23 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
-        // 1. Leer el header Authorization
+        // También protege las llamadas que llegan directamente a este servicio: la puerta de
+        // enlace aplica una comprobación equivalente antes de reenviar las solicitudes.
         String authHeader = request.getHeader("Authorization");
 
-        // 2. Si no tiene header o no empieza con "Bearer ", dejar pasar
+        // Si no viene una credencial en el formato esperado, continúa para que las reglas de
+        // seguridad permitan las rutas públicas y rechacen las protegidas.
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             log.debug("Request sin token: {}", request.getRequestURI());
             filterChain.doFilter(request, response);
             return;
         }
 
-        // 3. Extraer el token (quitar "Bearer ")
+        // Separa la credencial del prefijo del encabezado para poder verificar el JWT.
         String token = authHeader.substring(7);
 
-        // Refresh tokens are only valid on the refresh endpoint.
+        // La credencial de renovación solo se admite en su ruta; las demás solicitudes requieren
+        // una credencial de acceso.
         boolean refreshRequest = HttpMethod.POST.matches(request.getMethod())
                 && "/api/v1/auth/refresh".equals(request.getRequestURI());
         boolean validToken = refreshRequest
@@ -55,12 +58,12 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 5. Extraer el username y autenticar en Spring Security
+        // Una vez verificada la firma, incorpora la identidad y el rol al contexto de seguridad
+        // para que los componentes posteriores sepan quién realiza la solicitud.
         String username = jwtUtil.extractUsername(token);
         String rol = jwtUtil.extractRol(token);
         log.debug("Token válido para usuario: {} con rol: {}", username, rol);
 
-        // CORRECCIÓN AQUÍ: Declarar explícitamente el tipo de la lista como GrantedAuthority
         List<GrantedAuthority> authorities = (rol != null && !rol.isBlank())
                 ? List.of(new SimpleGrantedAuthority("ROLE_" + rol.toUpperCase()))
                 : List.of();
@@ -74,7 +77,7 @@ public class JwtFilter extends OncePerRequestFilter {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        // 6. Continuar con la cadena de filtros
+        // Continúa con la cadena de seguridad: la identidad ya quedó disponible para la solicitud.
         filterChain.doFilter(request, response);
     }
 }

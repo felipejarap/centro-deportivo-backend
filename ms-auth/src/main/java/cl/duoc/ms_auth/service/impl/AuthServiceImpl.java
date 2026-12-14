@@ -44,6 +44,8 @@ public class AuthServiceImpl implements AuthService {
         );
     }
 
+    // Comprueba que la cuenta y el perfil estén activos, compara la contraseña con su versión
+    // protegida y obtiene el rol antes de pedir la creación de las dos credenciales JWT.
     @Override
     public AuthResponseDto login(AuthRequestDto request) {
         log.info("Intento de login para username: {}", request.getUsername());
@@ -87,6 +89,8 @@ public class AuthServiceImpl implements AuthService {
                 credencial.getIdUser(), rol, "Login exitoso");
     }
 
+    // Comprueba la vigencia de la credencial de renovación y que su identificador coincida con el
+    // guardado para la cuenta; al emitir credenciales nuevas, invalida la anterior.
     @Override
     public AuthResponseDto refreshToken(String refreshToken) {
         if (!jwtUtil.validateRefreshToken(refreshToken)) {
@@ -192,7 +196,7 @@ public class AuthServiceImpl implements AuthService {
                     "El username '" + request.getUsername() + "' ya está en uso");
         }
 
-        // Verificar que el usuario existe en ms-usuarios
+        // Confirma que el perfil asociado exista y esté activo antes de crear sus credenciales.
         try {
             var user = usuarioClient.findById(request.getIdUser());
             if (user == null || !user.isActive()) {
@@ -206,7 +210,7 @@ public class AuthServiceImpl implements AuthService {
         }
         Credencial credencial = new Credencial();
         credencial.setUsername(request.getUsername());
-        credencial.setPassword(passwordEncoder.encode(request.getPassword())); // ← hashea el password
+        credencial.setPassword(passwordEncoder.encode(request.getPassword())); // Guarda una versión protegida de la contraseña.
         credencial.setIdUser(request.getIdUser());
         credencial.setActive(true);
 
